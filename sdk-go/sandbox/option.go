@@ -9,14 +9,20 @@ var (
 
 type Option func(*Options)
 
+// WithRuntimeAffinity pins repeat requests for this user and template to one runtime.
+func WithRuntimeAffinity(enabled bool) Option {
+	return func(o *Options) { o.runtimeAffinity = enabled }
+}
+
 type Options struct {
-	host        string
-	user        string
-	template    TemplateType
-	sandboxID   string
-	apiPort     int
-	proxyPort   int
-	healthPorts []int
+	runtimeAffinity bool
+	host            string
+	user            string
+	template        TemplateType
+	sandboxID       string
+	apiPort         int
+	proxyPort       int
+	healthPorts     []int
 }
 
 func newOptions() *Options {

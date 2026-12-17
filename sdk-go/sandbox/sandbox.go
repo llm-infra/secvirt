@@ -82,7 +82,7 @@ func NewSandbox(ctx context.Context, opts ...Option) (*Sandbox, error) {
 		ctx,
 		opt.user,
 		opt.template,
-		opt.healthPorts,
+		opt.healthPorts, opt.runtimeAffinity,
 	)
 	if err != nil {
 		return nil, err
@@ -96,14 +96,14 @@ func NewSandbox(ctx context.Context, opts ...Option) (*Sandbox, error) {
 }
 
 func (c *Sandbox) _createSandbox(ctx context.Context, userID string,
-	template TemplateType, healthPorts []int) (*SandboxDetail, error) {
+	template TemplateType, healthPorts []int, affinity bool) (*SandboxDetail, error) {
+	body := map[string]any{"user_id": userID, "template": template, "health_ports": healthPorts}
+	if affinity {
+		body["runtime_affinity"] = true
+	}
 	resp, err := c.ApiRequest(ctx).
 		SetContext(ctx).
-		SetBody(map[string]any{
-			"user_id":      userID,
-			"template":     template,
-			"health_ports": healthPorts,
-		}).
+		SetBody(body).
 		SetResult(SandboxDetail{}).
 		SetError(ErrorResponse{}).
 		Post("/secvirt/v2/sandboxes")
